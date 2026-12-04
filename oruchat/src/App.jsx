@@ -13,6 +13,34 @@ const timeLabel = (value) => value ? new Date(value).toLocaleTimeString([], {hou
 const dateLabel = (value) => value ? new Date(value).toLocaleDateString([], {month:'short',day:'numeric'}) : ''
 const fileIcon = (type='') => type.startsWith('image/') ? Image : type.startsWith('video/') ? Film : FileText
 
+const playNotificationTone = (kind = 'message') => {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    context.resume?.().catch(() => {});
+    const now = context.currentTime;
+    const notes = kind === 'call' ? [660, 880, 660] : [880];
+    notes.forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const start = now + index * (kind === 'call' ? 0.24 : 0);
+      oscillator.frequency.value = frequency;
+      oscillator.type = 'sine';
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + (kind === 'call' ? 0.17 : 0.16));
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.19);
+    });
+    window.setTimeout(() => context.close().catch(() => {}), kind === 'call' ? 1000 : 500);
+  } catch (error) {
+    console.warn('Notification sound unavailable:', error);
+  }
+};
+
 function Avatar({name, url, size='md', online=false}) {
   return <div className={`avatar avatar-${size}`}>{url ? <img src={url} alt=""/> : <span>{initials(name)}</span>}{online && <i/>}</div>
 }
@@ -38,8 +66,8 @@ function AuthScreen({onDone}) {
 }
 
 function App(){
-  const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[loading,setLoading]=useState(true),[profileError,setProfileError]=useState(''),[tab,setTab]=useState('chats'),[chats,setChats]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([]),[friends,setFriends]=useState([]),[requests,setRequests]=useState([]),[people,setPeople]=useState([]),[search,setSearch]=useState(''),[message,setMessage]=useState(''),[sending,setSending]=useState(false),[menuOpen,setMenuOpen]=useState(false),[modal,setModal]=useState(''),[modalValue,setModalValue]=useState(''),[toast,setToast]=useState(''),[dark,setDark]=useState(true),[call,setCall]=useState(null),[mediaStream,setMediaStream]=useState(null),[callStatus,setCallStatus]=useState(''),[showMobileChat,setShowMobileChat]=useState(false),[recording,setRecording]=useState(false),[starred,setStarred]=useState([]),[oneTime,setOneTime]=useState(false),[messageExpiry,setMessageExpiry]=useState(''),[imageToSend,setImageToSend]=useState(null)
-  const messagesEnd=useRef(null),fileInput=useRef(null),videoRef=useRef(null),localStream=useRef(null),pcRef=useRef(null),channelRef=useRef(null),callChannelsRef=useRef({}),mediaRecorder=useRef(null),chunks=useRef([]),pendingIceCandidates=useRef([]),pendingIceCandidates=useRef([])
+  const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[loading,setLoading]=useState(true),[profileError,setProfileError]=useState(''),[tab,setTab]=useState('chats'),[chats,setChats]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([]),[friends,setFriends]=useState([]),[requests,setRequests]=useState([]),[people,setPeople]=useState([]),[search,setSearch]=useState(''),[message,setMessage]=useState(''),[sending,setSending]=useState(false),[menuOpen,setMenuOpen]=useState(false),[modal,setModal]=useState(''),[modalValue,setModalValue]=useState(''),[toast,setToast]=useState(''),[dark,setDark]=useState(true),[call,setCall]=useState(null),[mediaStream,setMediaStream]=useState(null),[callStatus,setCallStatus]=useState(''),[cameraFacing,setCameraFacing]=useState('user'),[showMobileChat,setShowMobileChat]=useState(false),[recording,setRecording]=useState(false),[starred,setStarred]=useState([]),[oneTime,setOneTime]=useState(false),[messageExpiry,setMessageExpiry]=useState(''),[imageToSend,setImageToSend]=useState(null)
+  const messagesEnd=useRef(null),fileInput=useRef(null),videoRef=useRef(null),localStream=useRef(null),pcRef=useRef(null),channelRef=useRef(null),callChannelsRef=useRef({}),callChannelStatusRef=useRef({}),pendingIceCandidates=useRef([]),mediaRecorder=useRef(null),chunks=useRef([])
   const me=profile?.id
   const notify=useCallback(t=>{setToast(t);setTimeout(()=>setToast(''),3200)},[])
 
@@ -115,7 +143,7 @@ function App(){
     } finally { setLoading(false) }
   },[session])
   useEffect(()=>{if(session)loadProfile()},[session,loadProfile])
-  const loadChats=useCallback(async()=>{if(!me)return;const {data:members,error}=await supabase.from('conversation_members').select('conversation_id,role,last_read_at,conversations(id,type,name,created_at)').eq('user_id',me);if(error){notify(error.message);return}const ids=(members||[]).map(m=>m.conversation_id);if(!ids.length){setChats([]);return}const [memberRes,msgRes]=await Promise.all([supabase.from('conversation_members').select('conversation_id,user_id,profiles(id,full_name,username,avatar_url,is_online,last_seen,avatar_visibility,online_visibility,last_seen_visibility,status_visibility)').in('conversation_id',ids),supabase.from('messages').select('*').in('conversation_id',ids).order('created_at',{ascending:false}).limit(100)]);const list=(members||[]).map(m=>{const conv=m.conversations;const participants=(memberRes.data||[]).filter(x=>x.conversation_id===m.conversation_id);const other=participants.find(x=>x.user_id!==me)?.profiles;const last=(msgRes.data||[]).find(x=>x.conversation_id===m.conversation_id);return {...conv,role:m.role,participants,other,lastMessage:last}}).sort((a,b)=>new Date(b.lastMessage?.created_at||b.created_at)-new Date(a.lastMessage?.created_at||a.created_at));setChats(list);if(active){const next=list.find(x=>x.id===active.id);if(next)setActive(next)}} ,[me,notify,active?.id])
+  const loadChats=useCallback(async()=>{if(!me)return;const {data:members,error}=await supabase.from('conversation_members').select('conversation_id,role,last_read_at,conversations(id,type,name,created_at)').eq('user_id',me);if(error){notify(error.message);return}const ids=(members||[]).map(m=>m.conversation_id);if(!ids.length){setChats([]);return}const [memberRes,msgRes]=await Promise.all([supabase.from('conversation_members').select('conversation_id,user_id,profiles(id,full_name,username,avatar_url,is_online,last_seen,avatar_visibility,online_visibility,last_seen_visibility,status_visibility)').in('conversation_id',ids),supabase.from('messages').select('*').in('conversation_id',ids).order('created_at',{ascending:false}).limit(100)]);const list=(members||[]).map(m=>{const conv=m.conversations;const participants=(memberRes.data||[]).filter(x=>x.conversation_id===m.conversation_id);const other=participants.find(x=>x.user_id!==me)?.profiles;const last=(msgRes.data||[]).find(x=>x.conversation_id===m.conversation_id);return {...conv,role:m.role,participants,other,lastMessage:last}}).sort((a,b)=>new Date(b.lastMessage?.created_at||b.created_at)-new Date(a.lastMessage?.created_at||a.created_at));setChats(list);setActive(current=>current?(list.find(x=>x.id===current.id)||current):current)} ,[me,notify])
   const loadFriends=useCallback(async()=>{if(!me)return;const {data}=await supabase.from('friend_requests').select('*,sender:profiles!friend_requests_sender_id_fkey(id,full_name,username,avatar_url),receiver:profiles!friend_requests_receiver_id_fkey(id,full_name,username,avatar_url)').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false});const rows=data||[];setFriends(rows.filter(x=>x.status==='accepted'));setRequests(rows.filter(x=>x.status==='pending'&&x.receiver_id===me))},[me])
   
   // Presence and message subscriptions
@@ -152,13 +180,7 @@ function App(){
         table: 'messages'
       }, payload => {
         if (payload.new.sender_id !== me) {
-          if (active?.id === payload.new.conversation_id) {
-            setMessages(old => [
-              ...old.filter(m => m.id !== payload.new.id),
-              payload.new
-            ]);
-          }
-
+          playNotificationTone('message');
           loadChats();
 
           if (
@@ -183,7 +205,7 @@ function App(){
         last_seen: new Date().toISOString()
       }).eq('id', me);
     };
-  }, [me, loadChats, loadFriends, active?.id]);
+  }, [me, loadChats, loadFriends]);
 
 
   // Separate call channel subscriptions
@@ -192,71 +214,57 @@ function App(){
 
     const callSubs = [];
     const nextChannels = {};
+    const nextStatuses = {};
+    callChannelStatusRef.current = nextStatuses;
 
     friends.forEach(friend => {
-      const peer = friend.sender_id === me
-        ? friend.receiver
-        : friend.sender;
-
+      const peer = friend.sender_id === me ? friend.receiver : friend.sender;
       if (!peer?.id) return;
 
       const topic = `call:${[me, peer.id].sort().join(':')}`;
-
       const ch = supabase.channel(topic, {
-        config: {
-          private: true,
-          broadcast: { self: false }
-        }
-      }).on('broadcast', { event: 'signal' }, async ({ payload }) => {
-        if (payload.to !== me) return;
+        config: { private: true, broadcast: { self: false } }
+      });
+
+      ch.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+        if (!payload || payload.to !== me) return;
 
         if (payload.kind === 'offer') {
           window.__oruOffer = payload.offer;
           window.__oruCaller = payload.from;
-          setCall({
-            type: payload.callType,
-            peer,
-            initiator: false,
-            incoming: true
-          });
+          pendingIceCandidates.current = [];
+          setCall({ type: payload.callType, peer, initiator: false, incoming: true });
           setCallStatus('Incoming call');
-
+          playNotificationTone('call');
         } else if (payload.kind === 'answer' && pcRef.current) {
-  await pcRef.current.setRemoteDescription(payload.answer);
-
-  for (const candidate of pendingIceCandidates.current) {
-    try {
-      await pcRef.current.addIceCandidate(candidate);
-    } catch (error) {
-      console.error('Queued ICE error:', error);
-    }
-  }
-
-  pendingIceCandidates.current = [];
-
-} else if (payload.kind === 'candidate') {
-  if (pcRef.current?.remoteDescription) {
-    try {
-      await pcRef.current.addIceCandidate(payload.candidate);
-    } catch (error) {
-      console.error('ICE candidate error:', error);
-    }
-  } else {
-    pendingIceCandidates.current.push(payload.candidate);
-  }
-}
-
+          await pcRef.current.setRemoteDescription(payload.answer);
+          for (const candidate of pendingIceCandidates.current) {
+            try {
+              await pcRef.current.addIceCandidate(candidate);
+            } catch (error) {
+              console.error('Queued ICE error:', error);
+            }
+          }
+          pendingIceCandidates.current = [];
+          setCallStatus('Connecting...');
+        } else if (payload.kind === 'candidate') {
+          if (pcRef.current?.remoteDescription) {
+            try {
+              await pcRef.current.addIceCandidate(payload.candidate);
+            } catch (error) {
+              console.error('ICE candidate error:', error);
+            }
+          } else {
+            pendingIceCandidates.current.push(payload.candidate);
+          }
         } else if (payload.kind === 'end') {
           endCall(false);
         }
-      }).subscribe((status, error) => {
-        console.log('ORUCHAT CALL CHANNEL:', {
-          topic,
-          peerId: peer.id,
-          myId: me,
-          status,
-          error
-        });
+      });
+
+      ch.subscribe((status, error) => {
+        nextStatuses[peer.id] = status;
+        console.log('ORUCHAT CALL CHANNEL:', { topic, peerId: peer.id, myId: me, status, error });
       });
 
       nextChannels[peer.id] = ch;
@@ -264,10 +272,12 @@ function App(){
     });
 
     callChannelsRef.current = nextChannels;
+    callChannelStatusRef.current = nextStatuses;
 
     return () => {
       callSubs.forEach(ch => ch.unsubscribe());
       callChannelsRef.current = {};
+      callChannelStatusRef.current = {};
     };
   }, [me, friends]);
 
@@ -286,110 +296,225 @@ function App(){
   const toggleStar=async msg=>{const exists=starred.includes(msg.id);if(exists){await supabase.from('message_stars').delete().eq('message_id',msg.id).eq('user_id',me);setStarred(s=>s.filter(x=>x!==msg.id))}else{const {error}=await supabase.from('message_stars').insert({message_id:msg.id,user_id:me});if(error){notify(error.message);return}setStarred(s=>[...s,msg.id])}}
   const requestNotifications=async()=>{if(!('Notification'in window)){notify('Notifications are not supported in this browser');return}const p=await Notification.requestPermission();notify(p==='granted'?'Notifications enabled':'Notification permission not granted')}
   const startRecording=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const rec=new MediaRecorder(stream);mediaRecorder.current=rec;chunks.current=[];rec.ondataavailable=e=>chunks.current.push(e.data);rec.onstop=async()=>{const blob=new Blob(chunks.current,{type:rec.mimeType||'audio/webm'});const f=new File([blob],`voice-${Date.now()}.webm`,{type:blob.type});await uploadFile(f);stream.getTracks().forEach(t=>t.stop());setRecording(false)};rec.start();setRecording(true)}catch{notify('Microphone permission is required')}}
-  const startCall=async type=>{if(!active||active.type==='group'){notify('One-to-one calls are enabled in this build. Group calling needs a media server.');return}const peer=active.participants?.find(p=>p.user_id!==me)?.profiles||active.other;if(!peer){notify('Friend is not available for calling');return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});localStream.current=stream;setMediaStream(stream);setCall({type,peer,initiator:true});setCallStatus('Calling…');const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcRef.current=pc;stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>{const el=document.getElementById('remote-video');if(el)el.srcObject=e.streams[0]};pc.onicecandidate=e=>{if(e.candidate)callChannelsRef.current[peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:peer.id,kind:'candidate',candidate:e.candidate}})};const offer=await pc.createOffer();await pc.setLocalDescription(offer);callChannelsRef.current[peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:peer.id,kind:'offer',offer,callType:type}});notify(`${type==='video'?'Video':'Voice'} call started`)}catch(err){notify(err.message||'Unable to access camera or microphone')}}
-  
-const answerCall = async () => {
-  try {
-    const offer = window.__oruOffer;
-    if (!offer) return;
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
-      video: call.type === 'video'
-    });
-
-    localStream.current = stream;
-    setMediaStream(stream);
-
-    const pc = new RTCPeerConnection({
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' }
-      ]
-    });
-
-    pcRef.current = pc;
-
-    stream.getTracks().forEach(track => {
-      pc.addTrack(track, stream);
-    });
-
-    pc.ontrack = event => {
-      const remoteVideo = document.getElementById('remote-video');
-      const remoteAudio = document.getElementById('remote-audio');
-      const remoteStream = event.streams[0];
-
-      if (remoteVideo) {
-        remoteVideo.srcObject = remoteStream;
-        remoteVideo.play().catch(console.error);
-      } else if (remoteAudio) {
-        remoteAudio.srcObject = remoteStream;
-        remoteAudio.play().catch(console.error);
+  const waitForCallChannel = async peerId => {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const status = callChannelStatusRef.current[peerId];
+      const channel = callChannelsRef.current[peerId];
+      if (channel && status === 'SUBSCRIBED') return channel;
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        throw new Error(`Call channel is ${status}. Please refresh and try again.`);
       }
-    };
+      await new Promise(resolve => window.setTimeout(resolve, 250));
+    }
+    throw new Error('Call channel is not ready yet. Please try again in a moment.');
+  };
 
+  const attachRemoteTrack = event => {
+    const stream = event.streams?.[0];
+    if (!stream) return;
+    const video = document.getElementById('remote-video');
+    const audio = document.getElementById('remote-audio');
+    const mediaElement = video || audio;
+    if (mediaElement) {
+      mediaElement.srcObject = stream;
+      mediaElement.play?.().catch(error => console.warn('Remote media autoplay:', error));
+    }
+  };
+
+  const createPeerConnection = peerId => {
+    const pc = new RTCPeerConnection({
+      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+    });
+
+    pc.ontrack = attachRemoteTrack;
     pc.onconnectionstatechange = () => {
       console.log('CALL CONNECTION:', pc.connectionState);
-
-      if (pc.connectionState === 'connected') {
-        setCallStatus('Connected');
-      } else if (pc.connectionState === 'failed') {
-        setCallStatus('Connection failed');
-      } else if (pc.connectionState === 'disconnected') {
-        setCallStatus('Reconnecting...');
-      }
+      if (pc.connectionState === 'connected') setCallStatus('Connected');
+      else if (pc.connectionState === 'failed') setCallStatus('Connection failed — TURN server may be required');
+      else if (pc.connectionState === 'disconnected') setCallStatus('Reconnecting...');
     };
-
-    pc.onicecandidate = event => {
-      if (event.candidate) {
-        callChannelsRef.current[call.peer.id]?.send({
+    pc.oniceconnectionstatechange = () => {
+      console.log('CALL ICE STATE:', pc.iceConnectionState);
+    };
+    pc.onicecandidate = async event => {
+      if (!event.candidate) return;
+      if (!peerId) return;
+      try {
+        const channel = await waitForCallChannel(peerId);
+        await channel.send({
           type: 'broadcast',
           event: 'signal',
-          payload: {
-            from: me,
-            to: call.peer.id,
-            kind: 'candidate',
-            candidate: event.candidate
-          }
+          payload: { from: me, to: peerId, kind: 'candidate', candidate: event.candidate }
         });
+      } catch (error) {
+        console.error('Could not send ICE candidate:', error);
       }
     };
+    return pc;
+  };
 
-    await pc.setRemoteDescription(offer);
-
-    for (const candidate of pendingIceCandidates.current) {
-      try {
-        await pc.addIceCandidate(candidate);
-      } catch (error) {
-        console.error('Queued ICE error:', error);
-      }
+  const startCall = async type => {
+    if (!active || active.type === 'group') {
+      notify('One-to-one calls are enabled in this build. Group calling needs a media server.');
+      return;
+    }
+    const peer = active.participants?.find(p => p.user_id !== me)?.profiles || active.other;
+    if (!peer?.id) {
+      notify('Friend is not available for calling');
+      return;
     }
 
-    pendingIceCandidates.current = [];
+    try {
+      pendingIceCandidates.current = [];
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: type === 'video' ? { facingMode: { ideal: cameraFacing } } : false
+      });
+      localStream.current = stream;
+      setMediaStream(stream);
+      setCall({ type, peer, initiator: true });
+      setCallStatus('Calling...');
 
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
+      const pc = createPeerConnection(peer.id);
+      pcRef.current = pc;
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
 
-    await callChannelsRef.current[call.peer.id]?.send({
-      type: 'broadcast',
-      event: 'signal',
-      payload: {
-        from: me,
-        to: window.__oruCaller || call.peer.id,
-        kind: 'answer',
-        answer
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      const channel = await waitForCallChannel(peer.id);
+      const result = await channel.send({
+        type: 'broadcast',
+        event: 'signal',
+        payload: { from: me, to: peer.id, kind: 'offer', offer, callType: type }
+      });
+      if (result !== 'ok') console.warn('Call offer send result:', result);
+      notify(`${type === 'video' ? 'Video' : 'Voice'} call started`);
+    } catch (error) {
+      console.error('Start call error:', error);
+      notify(error.message || 'Unable to start call');
+      pcRef.current?.close();
+      pcRef.current = null;
+      localStream.current?.getTracks().forEach(track => track.stop());
+      localStream.current = null;
+      setMediaStream(null);
+      setCall(null);
+    }
+  };
+
+  const answerCall = async () => {
+    try {
+      const offer = window.__oruOffer;
+      if (!offer || !call?.peer?.id) return;
+      setCall(current => current ? { ...current, incoming: false } : current);
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: call.type === 'video' ? { facingMode: { ideal: cameraFacing } } : false
+      });
+      localStream.current = stream;
+      setMediaStream(stream);
+
+      const pc = createPeerConnection(call.peer.id);
+      pcRef.current = pc;
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+      await pc.setRemoteDescription(offer);
+      for (const candidate of pendingIceCandidates.current) {
+        try {
+          await pc.addIceCandidate(candidate);
+        } catch (error) {
+          console.error('Queued ICE error:', error);
+        }
       }
-    });
+      pendingIceCandidates.current = [];
 
-    setCallStatus('Connecting...');
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
 
-  } catch (error) {
-    console.error('Answer call error:', error);
-    notify(error.message || 'Unable to answer call');
-  }
-};
+      const channel = await waitForCallChannel(call.peer.id);
+      const result = await channel.send({
+        type: 'broadcast',
+        event: 'signal',
+        payload: {
+          from: me,
+          to: window.__oruCaller || call.peer.id,
+          kind: 'answer',
+          answer
+        }
+      });
+      if (result !== 'ok') console.warn('Call answer send result:', result);
+      setCallStatus('Connecting...');
+    } catch (error) {
+      console.error('Answer call error:', error);
+      notify(error.message || 'Unable to answer call');
+    }
+  };
 
-  const endCall=async(signal=true)=>{if(signal&&call?.peer)callChannelsRef.current[call.peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:call.peer.id,kind:'end'}});pcRef.current?.close();localStream.current?.getTracks().forEach(t=>t.stop());channelRef.current?.unsubscribe();pcRef.current=null;localStream.current=null;setMediaStream(null);setCall(null);setCallStatus('')}
-  useEffect(()=>{if(videoRef.current&&mediaStream)videoRef.current.srcObject=mediaStream},[mediaStream,call])
+  const switchCamera = async () => {
+    try {
+      if (call?.type !== 'video' || !localStream.current || !pcRef.current) return;
+      const nextFacing = cameraFacing === 'user' ? 'environment' : 'user';
+      const replacementStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { exact: nextFacing } },
+        audio: false
+      });
+      const newTrack = replacementStream.getVideoTracks()[0];
+      if (!newTrack) throw new Error('Selected camera is unavailable');
+
+      const sender = pcRef.current.getSenders().find(item => item.track?.kind === 'video');
+      if (!sender) throw new Error('Video sender is not available');
+
+      await sender.replaceTrack(newTrack);
+      const oldTrack = localStream.current.getVideoTracks()[0];
+      if (oldTrack) {
+        localStream.current.removeTrack(oldTrack);
+        oldTrack.stop();
+      }
+      localStream.current.addTrack(newTrack);
+      setCameraFacing(nextFacing);
+      setMediaStream(localStream.current);
+    } catch (error) {
+      console.error('Camera switch error:', error);
+      notify(error.message || 'Could not switch camera. Check camera permissions.');
+    }
+  };
+
+  const endCall = async (signal = true) => {
+    const peerId = call?.peer?.id;
+    if (signal && peerId) {
+      try {
+        const channel = await waitForCallChannel(peerId);
+        await channel.send({
+          type: 'broadcast',
+          event: 'signal',
+          payload: { from: me, to: peerId, kind: 'end' }
+        });
+      } catch (error) {
+        console.warn('Could not send call end signal:', error);
+      }
+    }
+    pcRef.current?.close();
+    localStream.current?.getTracks().forEach(track => track.stop());
+    channelRef.current?.unsubscribe();
+    pcRef.current = null;
+    localStream.current = null;
+    pendingIceCandidates.current = [];
+    setMediaStream(null);
+    setCall(null);
+    setCallStatus('');
+    setCameraFacing('user');
+    window.__oruOffer = null;
+    window.__oruCaller = null;
+  };
+
+  useEffect(() => {
+    if (videoRef.current && mediaStream) {
+      videoRef.current.srcObject = mediaStream;
+      videoRef.current.play?.().catch(() => {});
+    }
+  }, [mediaStream, call]);
+
   const canSeePeer=(person,key)=>{if(!person)return false;const v=person[key]||'contacts';if(v==='public')return true;if(v==='nobody')return false;if(v==='contacts')return friends.some(f=>(f.sender_id===me?f.receiver_id:f.sender_id)===person.id);if(v==='chats')return chats.some(c=>c.participants?.some(p=>p.user_id===person.id));return false}
   const filteredChats=useMemo(()=>chats.filter(c=>(c.other?.full_name||c.name||'').toLowerCase().includes(search.toLowerCase())||(c.other?.username||'').toLowerCase().includes(search.toLowerCase())),[chats,search])
   if(!isSupabaseConfigured)return <div className="setup-screen"><div className="brand-mark"><img src="/oruchat-mark.png" alt="OruChat"/></div><h1>OruChat needs its backend.</h1><p>Add your Supabase project URL and publishable key to <code>.env</code>, then run the SQL setup included in this project.</p><div className="setup-steps"><span>01 · Create a free Supabase project</span><span>02 · Run supabase/schema.sql</span><span>03 · Copy credentials into .env</span><span>04 · Run npm install && npm run dev</span></div><a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Open Supabase dashboard ↗</a></div>
@@ -425,7 +550,7 @@ const answerCall = async () => {
       {modal==='chatinfo'&&<div className="settings-list"><div><Users/><span><b>{title}</b><small>{active.type==='group'?'Group conversation':'Direct conversation'}</small></span></div><div><Shield/><span><b>Connection security</b><small>Transport encryption via HTTPS. End-to-end encryption is not enabled in this version.</small></span></div><button className="outline-btn" onClick={async()=>{if(!active)return;const ok=window.confirm('Delete messages you sent in this conversation? Other participants may still see their copies.');if(!ok)return;const {error}=await supabase.from('messages').delete().eq('conversation_id',active.id).eq('sender_id',me);if(error)notify(error.message);else{setMessages(old=>old.filter(m=>m.sender_id!==me));notify('Your messages were cleared')}}}><Trash2 size={16}/> Clear my messages</button><button className="danger-btn" onClick={async()=>{if(peer?.id){const {error}=await supabase.from('blocks').insert({blocker_id:me,blocked_id:peer.id});notify(error?.message||'Contact blocked');setModal('')}}}><Ban size={16}/> Block contact</button></div>}
       {modal==='starred'&&<div className="starred-list">{messages.filter(m=>starred.includes(m.id)).map(m=><div key={m.id}><Star size={14}/><span>{m.body||m.file_name}</span></div>)}{!starred.length&&<p className="muted">Star a message to keep it here.</p>}</div>}
     </div></div>}
-    {call&&<div className="call-overlay"><div className="call-card"><button className="call-close" onClick={()=>endCall()}><X/></button><Avatar name={call.peer.full_name} url={call.peer.avatar_url} size="xl"/><h2>{call.peer.full_name}</h2><p>{callStatus}</p>{call.incoming&&<button className="primary-btn" onClick={answerCall}>Answer call</button>}{call.type === 'video' ? (   <video     id="remote-video"     autoPlay     playsInline   /> ) : (   <audio id="remote-audio" autoPlay /> )}<video ref={videoRef} autoPlay muted playsInline className="local-preview"/ ><div className="call-controls"><button onClick={()=>endCall()}><Phone size={19}/></button></div><small>Direct WebRTC · Network compatibility varies</small></div></div>}
+    {call&&<div className="call-overlay"><div className="call-card"><button className="call-close" onClick={()=>endCall()}><X/></button><Avatar name={call.peer.full_name} url={call.peer.avatar_url} size="xl"/><h2>{call.peer.full_name}</h2><p>{callStatus}</p>{call.incoming&&<button className="primary-btn" onClick={answerCall}>Answer call</button>}{call.type==='video'?<video id="remote-video" autoPlay playsInline/>:<audio id="remote-audio" autoPlay/>}<video ref={videoRef} autoPlay muted playsInline className="local-preview"/><div className="call-controls">{call.type==='video'&&<button onClick={switchCamera} title="Switch camera"><Camera size={19}/></button>}<button onClick={()=>endCall()} title="End call"><Phone size={19}/></button></div><small>Direct WebRTC · Network compatibility varies</small></div></div>}
     {toast&&<div className="toast"><Check size={16}/>{toast}</div>}
   </div>
 }
