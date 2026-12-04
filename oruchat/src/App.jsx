@@ -222,15 +222,29 @@ function App(){
           setCallStatus('Incoming call');
 
         } else if (payload.kind === 'answer' && pcRef.current) {
-          await pcRef.current.setRemoteDescription(payload.answer);
-          setCallStatus('Connected');
+  await pcRef.current.setRemoteDescription(payload.answer);
 
-        } else if (payload.kind === 'candidate' && pcRef.current) {
-          try {
-            await pcRef.current.addIceCandidate(payload.candidate);
-          } catch (error) {
-            console.error('ICE candidate error:', error);
-          }
+  for (const candidate of pendingIceCandidates.current) {
+    try {
+      await pcRef.current.addIceCandidate(candidate);
+    } catch (error) {
+      console.error('Queued ICE error:', error);
+    }
+  }
+
+  pendingIceCandidates.current = [];
+
+} else if (payload.kind === 'candidate') {
+  if (pcRef.current?.remoteDescription) {
+    try {
+      await pcRef.current.addIceCandidate(payload.candidate);
+    } catch (error) {
+      console.error('ICE candidate error:', error);
+    }
+  } else {
+    pendingIceCandidates.current.push(payload.candidate);
+  }
+}
 
         } else if (payload.kind === 'end') {
           endCall(false);
