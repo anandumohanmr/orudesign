@@ -35,6 +35,34 @@ jobs:
         working-directory: oruchat
         run: npm ci
 
+
+              - name: Verify Supabase configuration
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ]; then
+            echo "ERROR: Supabase URL missing"
+            exit 1
+          fi
+
+          if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "ERROR: Supabase key missing"
+            exit 1
+          fi
+
+          case "$VITE_SUPABASE_URL" in
+            https://*.supabase.co)
+              echo "Supabase URL format looks correct"
+              ;;
+            *)
+              echo "ERROR: Invalid Supabase URL format"
+              exit 1
+              ;;
+          esac
+
+          echo "Supabase credentials are available"
+
       - name: Build OruChat
         working-directory: oruchat
         env:
