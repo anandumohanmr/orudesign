@@ -287,7 +287,107 @@ function App(){
   const requestNotifications=async()=>{if(!('Notification'in window)){notify('Notifications are not supported in this browser');return}const p=await Notification.requestPermission();notify(p==='granted'?'Notifications enabled':'Notification permission not granted')}
   const startRecording=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const rec=new MediaRecorder(stream);mediaRecorder.current=rec;chunks.current=[];rec.ondataavailable=e=>chunks.current.push(e.data);rec.onstop=async()=>{const blob=new Blob(chunks.current,{type:rec.mimeType||'audio/webm'});const f=new File([blob],`voice-${Date.now()}.webm`,{type:blob.type});await uploadFile(f);stream.getTracks().forEach(t=>t.stop());setRecording(false)};rec.start();setRecording(true)}catch{notify('Microphone permission is required')}}
   const startCall=async type=>{if(!active||active.type==='group'){notify('One-to-one calls are enabled in this build. Group calling needs a media server.');return}const peer=active.participants?.find(p=>p.user_id!==me)?.profiles||active.other;if(!peer){notify('Friend is not available for calling');return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});localStream.current=stream;setMediaStream(stream);setCall({type,peer,initiator:true});setCallStatus('Calling…');const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcRef.current=pc;stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>{const el=document.getElementById('remote-video');if(el)el.srcObject=e.streams[0]};pc.onicecandidate=e=>{if(e.candidate)callChannelsRef.current[peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:peer.id,kind:'candidate',candidate:e.candidate}})};const offer=await pc.createOffer();await pc.setLocalDescription(offer);callChannelsRef.current[peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:peer.id,kind:'offer',offer,callType:type}});notify(`${type==='video'?'Video':'Voice'} call started`)}catch(err){notify(err.message||'Unable to access camera or microphone')}}
-  const answerCall=async()=>{try{const offer=window.__oruOffer;if(!offer)return;const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.type==='video'});localStream.current=stream;setMediaStream(stream);const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcRef.current=pc;stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>{const el=document.getElementById('remote-video');if(el)el.srcObject=e.streams[0]};pc.onicecandidate=e=>{if(e.candidate)callChannelsRef.current[call.peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:call.peer.id,kind:'candidate',candidate:e.candidate}})};await pc.setRemoteDescription(offer);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);callChannelsRef.current[call.peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:window.__oruCaller||call.peer.id,kind:'answer',answer}});setCallStatus('Connecting…')}catch(e){notify(e.message)}}
+  
+const answerCall = async () => {
+  try {
+    const offer = window.__oruOffer;
+    if (!offer) return;
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: call.type === 'video'
+    });
+
+    localStream.current = stream;
+    setMediaStream(stream);
+
+    const pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' }
+      ]
+    });
+
+    pcRef.current = pc;
+
+    stream.getTracks().forEach(track => {
+      pc.addTrack(track, stream);
+    });
+
+    pc.ontrack = event => {
+      const remoteVideo = document.getElementById('remote-video');
+      const remoteAudio = document.getElementById('remote-audio');
+      const remoteStream = event.streams[0];
+
+      if (remoteVideo) {
+        remoteVideo.srcObject = remoteStream;
+        remoteVideo.play().catch(console.error);
+      } else if (remoteAudio) {
+        remoteAudio.srcObject = remoteStream;
+        remoteAudio.play().catch(console.error);
+      }
+    };
+
+    pc.onconnectionstatechange = () => {
+      console.log('CALL CONNECTION:', pc.connectionState);
+
+      if (pc.connectionState === 'connected') {
+        setCallStatus('Connected');
+      } else if (pc.connectionState === 'failed') {
+        setCallStatus('Connection failed');
+      } else if (pc.connectionState === 'disconnected') {
+        setCallStatus('Reconnecting...');
+      }
+    };
+
+    pc.onicecandidate = event => {
+      if (event.candidate) {
+        callChannelsRef.current[call.peer.id]?.send({
+          type: 'broadcast',
+          event: 'signal',
+          payload: {
+            from: me,
+            to: call.peer.id,
+            kind: 'candidate',
+            candidate: event.candidate
+          }
+        });
+      }
+    };
+
+    await pc.setRemoteDescription(offer);
+
+    for (const candidate of pendingIceCandidates.current) {
+      try {
+        await pc.addIceCandidate(candidate);
+      } catch (error) {
+        console.error('Queued ICE error:', error);
+      }
+    }
+
+    pendingIceCandidates.current = [];
+
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+
+    await callChannelsRef.current[call.peer.id]?.send({
+      type: 'broadcast',
+      event: 'signal',
+      payload: {
+        from: me,
+        to: window.__oruCaller || call.peer.id,
+        kind: 'answer',
+        answer
+      }
+    });
+
+    setCallStatus('Connecting...');
+
+  } catch (error) {
+    console.error('Answer call error:', error);
+    notify(error.message || 'Unable to answer call');
+  }
+};
+
   const endCall=async(signal=true)=>{if(signal&&call?.peer)callChannelsRef.current[call.peer.id]?.send({type:'broadcast',event:'signal',payload:{from:me,to:call.peer.id,kind:'end'}});pcRef.current?.close();localStream.current?.getTracks().forEach(t=>t.stop());channelRef.current?.unsubscribe();pcRef.current=null;localStream.current=null;setMediaStream(null);setCall(null);setCallStatus('')}
   useEffect(()=>{if(videoRef.current&&mediaStream)videoRef.current.srcObject=mediaStream},[mediaStream,call])
   const canSeePeer=(person,key)=>{if(!person)return false;const v=person[key]||'contacts';if(v==='public')return true;if(v==='nobody')return false;if(v==='contacts')return friends.some(f=>(f.sender_id===me?f.receiver_id:f.sender_id)===person.id);if(v==='chats')return chats.some(c=>c.participants?.some(p=>p.user_id===person.id));return false}
