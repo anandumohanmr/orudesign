@@ -117,17 +117,146 @@ function App(){
   useEffect(()=>{if(session)loadProfile()},[session,loadProfile])
   const loadChats=useCallback(async()=>{if(!me)return;const {data:members,error}=await supabase.from('conversation_members').select('conversation_id,role,last_read_at,conversations(id,type,name,created_at)').eq('user_id',me);if(error){notify(error.message);return}const ids=(members||[]).map(m=>m.conversation_id);if(!ids.length){setChats([]);return}const [memberRes,msgRes]=await Promise.all([supabase.from('conversation_members').select('conversation_id,user_id,profiles(id,full_name,username,avatar_url,is_online,last_seen,avatar_visibility,online_visibility,last_seen_visibility,status_visibility)').in('conversation_id',ids),supabase.from('messages').select('*').in('conversation_id',ids).order('created_at',{ascending:false}).limit(100)]);const list=(members||[]).map(m=>{const conv=m.conversations;const participants=(memberRes.data||[]).filter(x=>x.conversation_id===m.conversation_id);const other=participants.find(x=>x.user_id!==me)?.profiles;const last=(msgRes.data||[]).find(x=>x.conversation_id===m.conversation_id);return {...conv,role:m.role,participants,other,lastMessage:last}}).sort((a,b)=>new Date(b.lastMessage?.created_at||b.created_at)-new Date(a.lastMessage?.created_at||a.created_at));setChats(list);if(active){const next=list.find(x=>x.id===active.id);if(next)setActive(next)}} ,[me,notify,active?.id])
   const loadFriends=useCallback(async()=>{if(!me)return;const {data}=await supabase.from('friend_requests').select('*,sender:profiles!friend_requests_sender_id_fkey(id,full_name,username,avatar_url),receiver:profiles!friend_requests_receiver_id_fkey(id,full_name,username,avatar_url)').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false});const rows=data||[];setFriends(rows.filter(x=>x.status==='accepted'));setRequests(rows.filter(x=>x.status==='pending'&&x.receiver_id===me))},[me])
-  useEffect(()=>{if(!me)return;loadChats();loadFriends();const presence=supabase.channel('presence:oruchat',{config:{presence:{key:me}}});presence.on('presence',{event:'sync'},()=>{}).subscribe(async s=>{if(s==='SUBSCRIBED'){await presence.track({user_id:me,online_at:new Date().toISOString()});await supabase.from('profiles').update({is_online:true,last_seen:new Date().toISOString()}).eq('id',me)}});const msgSub=supabase.channel(`messages:${me}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{if(payload.new.sender_id!==me){if(active?.id===payload.new.conversation_id)setMessages(old=>[...old.filter(m=>m.id!==payload.new.id),payload.new]);loadChats();if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('New OruChat message',{body:payload.new.body||'Sent an attachment'})}}).subscribe();const callSubs=[];const nextChannels={};friends.forEach(friend=>{const peer=friend.sender_id===me?friend.receiver:friend.sender;if(!peer?.id)return;const topic=`call:${[me,peer.id].sort().join(':')}`;const ch=supabase.channel(topic,{config:{private:true,broadcast:{self:false}}}).on('broadcast',{event:'signal'},async({payload})=>{if(payload.to!==me)return;if(payload.kind==='offer'){window.__oruOffer=payload.offer;window.__oruCaller=payload.from;setCall({type:payload.callType,peer,initiator:false,incoming:true});setCallStatus('Incoming call')}else if(payload.kind==='answer'&&pcRef.current){await pcRef.current.setRemoteDescription(payload.answer);setCallStatus('Connected')}else if(payload.kind==='candidate'&&pcRef.current){try{await pcRef.current.addIceCandidate(payload.candidate)}catch{}}else if(payload.kind==='end'){endCall(false)}}).subscribe((status, error) => {
-  console.log('ORUCHAT CALL CHANNEL:', {
-    topic,
-    peerId: peer.id,
-    myId: me,
-    status,
-    error
-  });
-});
+  
+  // Presence and message subscriptions
+  useEffect(() => {
+    if (!me) return;
 
-nextChannels[peer.id] = ch;callSubs.push(ch)});callChannelsRef.current=nextChannels;return()=>{presence.unsubscribe();msgSub.unsubscribe();callSubs.forEach(ch=>ch.unsubscribe());callChannelsRef.current={};supabase.from('profiles').update({is_online:false,last_seen:new Date().toISOString()}).eq('id',me)}},[me,loadChats,loadFriends,friends])
+    loadChats();
+    loadFriends();
+
+    const presence = supabase.channel('presence:oruchat', {
+      config: { presence: { key: me } }
+    });
+
+    presence
+      .on('presence', { event: 'sync' }, () => {})
+      .subscribe(async status => {
+        if (status === 'SUBSCRIBED') {
+          await presence.track({
+            user_id: me,
+            online_at: new Date().toISOString()
+          });
+
+          await supabase.from('profiles').update({
+            is_online: true,
+            last_seen: new Date().toISOString()
+          }).eq('id', me);
+        }
+      });
+
+    const msgSub = supabase.channel(`messages:${me}`)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'messages'
+      }, payload => {
+        if (payload.new.sender_id !== me) {
+          if (active?.id === payload.new.conversation_id) {
+            setMessages(old => [
+              ...old.filter(m => m.id !== payload.new.id),
+              payload.new
+            ]);
+          }
+
+          loadChats();
+
+          if (
+            document.hidden &&
+            'Notification' in window &&
+            Notification.permission === 'granted'
+          ) {
+            new Notification('New OruChat message', {
+              body: payload.new.body || 'Sent an attachment'
+            });
+          }
+        }
+      })
+      .subscribe();
+
+    return () => {
+      presence.unsubscribe();
+      msgSub.unsubscribe();
+
+      supabase.from('profiles').update({
+        is_online: false,
+        last_seen: new Date().toISOString()
+      }).eq('id', me);
+    };
+  }, [me, loadChats, loadFriends, active?.id]);
+
+
+  // Separate call channel subscriptions
+  useEffect(() => {
+    if (!me) return;
+
+    const callSubs = [];
+    const nextChannels = {};
+
+    friends.forEach(friend => {
+      const peer = friend.sender_id === me
+        ? friend.receiver
+        : friend.sender;
+
+      if (!peer?.id) return;
+
+      const topic = `call:${[me, peer.id].sort().join(':')}`;
+
+      const ch = supabase.channel(topic, {
+        config: {
+          private: true,
+          broadcast: { self: false }
+        }
+      }).on('broadcast', { event: 'signal' }, async ({ payload }) => {
+        if (payload.to !== me) return;
+
+        if (payload.kind === 'offer') {
+          window.__oruOffer = payload.offer;
+          window.__oruCaller = payload.from;
+          setCall({
+            type: payload.callType,
+            peer,
+            initiator: false,
+            incoming: true
+          });
+          setCallStatus('Incoming call');
+
+        } else if (payload.kind === 'answer' && pcRef.current) {
+          await pcRef.current.setRemoteDescription(payload.answer);
+          setCallStatus('Connected');
+
+        } else if (payload.kind === 'candidate' && pcRef.current) {
+          try {
+            await pcRef.current.addIceCandidate(payload.candidate);
+          } catch (error) {
+            console.error('ICE candidate error:', error);
+          }
+
+        } else if (payload.kind === 'end') {
+          endCall(false);
+        }
+      }).subscribe((status, error) => {
+        console.log('ORUCHAT CALL CHANNEL:', {
+          topic,
+          peerId: peer.id,
+          myId: me,
+          status,
+          error
+        });
+      });
+
+      nextChannels[peer.id] = ch;
+      callSubs.push(ch);
+    });
+
+    callChannelsRef.current = nextChannels;
+
+    return () => {
+      callSubs.forEach(ch => ch.unsubscribe());
+      callChannelsRef.current = {};
+    };
+  }, [me, friends]);
+
   const loadMessages=useCallback(async conv=>{if(!conv||!me)return;const {data,error}=await supabase.from('messages').select('*').eq('conversation_id',conv.id).order('created_at',{ascending:true}).limit(300);if(error){notify(error.message);return}setMessages((data||[]).filter(m=>!m.expires_at||new Date(m.expires_at)>new Date()));const {data:starRows}=await supabase.from('message_stars').select('message_id').eq('user_id',me);setStarred((starRows||[]).map(x=>x.message_id));await supabase.from('conversation_members').update({last_read_at:new Date().toISOString()}).eq('conversation_id',conv.id).eq('user_id',me)},[me,notify])
   useEffect(()=>{if(active){loadMessages(active);const sub=supabase.channel(`conversation:${active.id}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`conversation_id=eq.${active.id}`},p=>setMessages(old=>old.some(m=>m.id===p.new.id)?old:[...old,p.new])).subscribe();return()=>sub.unsubscribe()}else setMessages([])},[active?.id,loadMessages])
   useEffect(()=>{messagesEnd.current?.scrollIntoView({behavior:'smooth'})},[messages])
