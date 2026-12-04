@@ -1,0 +1,23 @@
+ORUCHAT 1.1 — UPGRADE INSTRUCTIONS
+
+1. BACK UP your current project folder and your Supabase project before replacing files.
+2. Extract this ZIP. Keep your existing .env file; do not replace it with .env.example.
+3. In Supabase Dashboard > SQL Editor, run supabase/upgrade_v2.sql once. The original schema.sql should already have been run. This upgrade is designed to be safe to re-run.
+4. In Supabase Storage, verify chat-media, profile-media and story-media buckets exist.
+5. Copy the extracted OruChat_Web folder contents into your existing project folder, replacing app/source files. Keep .env unchanged.
+6. In PowerShell, from the project folder run:
+     npm install
+     npm run dev
+7. Open the localhost URL shown by Vite.
+
+SUPABASE FRONTEND CONFIG
+- Keep VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY / publishable key in .env.
+- Never put a service_role or secret key in the browser app.
+- Email confirmation must be disabled in Supabase Auth if you require no confirmation/OTP flow. This leaves email addresses unverified.
+
+FEATURE NOTES
+- Privacy controls currently affect client-side display and selected actions. They are not yet a complete server-side field-level privacy system.
+- The quick 1-minute expiry is not true view-once-after-open.
+- Story image filters/rotation/zoom are applied to uploaded images. Video effects are preview-only.
+- The supplied terms and privacy notice are starter templates; obtain legal review before public launch.
+- WebRTC calling uses STUN only and may fail on restrictive networks without TURN infrastructure.
