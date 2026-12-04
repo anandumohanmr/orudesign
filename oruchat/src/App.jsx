@@ -39,7 +39,7 @@ function AuthScreen({onDone}) {
 
 function App(){
   const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[loading,setLoading]=useState(true),[profileError,setProfileError]=useState(''),[tab,setTab]=useState('chats'),[chats,setChats]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([]),[friends,setFriends]=useState([]),[requests,setRequests]=useState([]),[people,setPeople]=useState([]),[search,setSearch]=useState(''),[message,setMessage]=useState(''),[sending,setSending]=useState(false),[menuOpen,setMenuOpen]=useState(false),[modal,setModal]=useState(''),[modalValue,setModalValue]=useState(''),[toast,setToast]=useState(''),[dark,setDark]=useState(true),[call,setCall]=useState(null),[mediaStream,setMediaStream]=useState(null),[callStatus,setCallStatus]=useState(''),[showMobileChat,setShowMobileChat]=useState(false),[recording,setRecording]=useState(false),[starred,setStarred]=useState([]),[oneTime,setOneTime]=useState(false),[messageExpiry,setMessageExpiry]=useState(''),[imageToSend,setImageToSend]=useState(null)
-  const messagesEnd=useRef(null),fileInput=useRef(null),videoRef=useRef(null),localStream=useRef(null),pcRef=useRef(null),channelRef=useRef(null),callChannelsRef=useRef({}),mediaRecorder=useRef(null),chunks=useRef([])
+  const messagesEnd=useRef(null),fileInput=useRef(null),videoRef=useRef(null),localStream=useRef(null),pcRef=useRef(null),channelRef=useRef(null),callChannelsRef=useRef({}),mediaRecorder=useRef(null),chunks=useRef([]),pendingIceCandidates=useRef([]),pendingIceCandidates=useRef([])
   const me=profile?.id
   const notify=useCallback(t=>{setToast(t);setTimeout(()=>setToast(''),3200)},[])
 
