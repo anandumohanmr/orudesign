@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kochi Cyberfront — Free 3D Tactical Action Game | Oru Design</title>
+<meta name="description" content="Kochi Cyberfront: a futuristic tactical action adventure set in a stylized coastal cyber-metropolis. Play free in your browser on mobile or desktop.">
+<link rel="canonical" href="https://orudesign.in/games/kochi-cyberfront/">
+<meta property="og:title" content="Kochi Cyberfront — Oru Design Games">
+<meta property="og:image" content="https://orudesign.in/images/logo.png">
+<meta name="theme-color" content="#04050c">
+<link rel="icon" href="../../images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<header class="hdr">
+  <a class="brand" href="../../index.html"><img src="../../images/logo.png" alt="" onerror="this.style.display='none'"><span>ORU DESIGN</span></a>
+  <nav>
+    <a href="../../index.html">Home</a>
+    <a href="../../games.html" class="cta">&larr; Back to Games</a>
+    <button id="sfx" title="Toggle sound (M)">SFX On</button>
+    <button id="fs" title="Fullscreen">&#9974;</button>
+  </nav>
+</header>
+
+<div id="hud" hidden>
+  <div class="hp"><i id="hpb"></i><b id="hpt">100</b></div>
+  <div class="obj"><span id="ot">Hack the data nodes</span><small id="od"></small></div>
+  <div class="score">Drones down <b id="kills">0</b></div>
+  <div id="arrow">&#9650;</div>
+  <div id="xh"></div><div id="hm"></div><div id="dmg"></div>
+  <div id="stick"><i id="knob"></i></div>
+  <button id="fire">FIRE</button>
+</div>
+
+<div id="menu" class="ov">
+  <div class="card">
+    <span class="eye">Oru Design Games</span>
+    <h1>Kochi <span class="g">Cyberfront</span></h1>
+    <p id="mt">Futuristic tactical action adventure set in a stylized coastal cyber-metropolis. Hack four data nodes while security drones hunt you, then reach extraction on the waterfront.</p>
+    <button class="btn" id="go">Play</button>
+    <ul class="how">
+      <li class="pc"><b>Move</b> W A S D &middot; <b>Sprint</b> Shift &middot; <b>Look</b> Mouse &middot; <b>Fire</b> Click</li>
+      <li class="mb"><b>Move</b> left thumb &middot; <b>Look</b> drag right side &middot; <b>Fire</b> button. Landscape works best.</li>
+      <li>Stand near a cyan node to hack it. Drones lock on fast: keep moving.</li>
+    </ul>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
