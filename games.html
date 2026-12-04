@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Games — Play Futuristic Games | Oru Design</title>
+  <meta name="description" content="Play games built by Oru Design for web, Windows, Android and iOS.">
+  <link rel="canonical" href="https://orudesign.in/games.html">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Games — Play Futuristic Games | Oru Design">
+  <meta property="og:description" content="Play games built by Oru Design for web, Windows, Android and iOS.">
+  <meta property="og:url" content="https://orudesign.in/games.html">
+  <meta property="og:image" content="https://orudesign.in/images/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#04050c">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Oru Design","url":"https://orudesign.in","logo":"https://orudesign.in/images/logo.png","email":"orudesignindia@gmail.com","telephone":"+918157811334","founder":{"@type":"Person","name":"Anandu Mohan"},"address":{"@type":"PostalAddress","addressLocality":"Kochi","addressRegion":"Kerala","addressCountry":"IN"},"sameAs":["https://instagram.com/oru.design.in","https://behance.net/anandumohanmr"]}</script>
+</head>
+<body data-world="games">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="hdr"></div>
+  <div id="wipe"><span>Entering Neon Arena</span></div>
+
+  <main>
+    <section class="hero" style="min-height:72vh">
+      <div class="hero-portal" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span class="eye">World 03 • Neon Arena</span>
+      <h1>Oru Design <span class="g">Games</span></h1>
+      <p>Interactive cyber worlds, arcade reflexes, spatial puzzles and high-speed racers crafted for WebGL, Windows, macOS, iOS and Android — with 50+ game showcase slots ready to connect.</p>
+      <div class="row">
+        <a class="btn" href="#arena">Explore 50+ Games</a>
+        <a class="btn o" href="contact.html">Commission a Game</a>
+      </div>
+    </section>
+
+    <section>
+      <span class="kicker">Upcoming Worlds</span>
+      <h2 class="rv">Featured <span class="g">Game Lab</span></h2>
+      <div class="grid">
+        <div class="card rv"><div class="ic">ND</div><h3>Neon Drift 2027</h3><p>High-velocity antigravity racing across futuristic coastal megacities.</p><div class="tag-row"><span class="tag s">Racing</span><span class="tag">Windows</span><span class="tag">Mobile</span></div></div>
+        <div class="card rv"><div class="ic">AP</div><h3>Aether Pulse</h3><p>Audio-reactive orbital dodge arcade running smoothly in WebGL &amp; mobile.</p><div class="tag-row"><span class="tag s">Arcade</span><span class="tag">WebGL</span><span class="tag">Android</span></div></div>
+        <div class="card rv"><div class="ic">QS</div><h3>Quantum Shift</h3><p>Gravity-bending 3D puzzle chambers with minimalist soundscapes.</p><div class="tag-row"><span class="tag s">Puzzle</span><span class="tag">Cross-Platform</span></div></div>
+      </div>
+    </section>
+
+    <section id="arena">
+      <span class="kicker">50+ Game Showcase Directory</span>
+      <h2 class="rv">Browse <span class="g">54 Game Slots</span></h2>
+      <p class="sub rv">Search by title, genre or platform. New playable browser builds and store links connect seamlessly via <code>js/data.js</code>.</p>
+      <div class="bar">
+        <input id="q" type="search" placeholder="Search 50+ games (e.g. Racing, Arcade, Android)…" aria-label="Search games">
+        <div id="chips" class="bar" style="margin:0"></div>
+      </div>
+      <p class="sub" id="cnt" style="margin-top:1rem"></p>
+      <p class="sub" id="slot-info" style="color:var(--b);margin-top:.5rem"></p>
+      <div class="grid" id="cat" data-k="games"></div>
+      <div class="row" style="justify-content:center;margin-top:2.2rem">
+        <button class="btn" id="more" type="button">Load More Games</button>
+        <button class="btn o" id="show-all" type="button">Show All 54 Slots</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="feature-band rv">
+        <span class="kicker">Interactive Development</span>
+        <h2>Want to build a <span class="g">brand game or WebGL world</span>?</h2>
+        <p class="sub">We design interactive experiences, gamified campaigns and cross-platform indie titles with custom 3D visuals and audio.</p>
+        <div class="row" style="margin-top:1.2rem">
+          <a class="btn" href="contact.html">Discuss Game Project</a>
+          <a class="btn o" href="apps.html">Explore Apps</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ftr"></div>
+  <noscript><p style="padding:1rem"><a href="index.html">Home</a> | <a href="apps.html">Apps</a> | <a href="games.html">Games</a> | <a href="tools.html">Tools</a></p></noscript>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

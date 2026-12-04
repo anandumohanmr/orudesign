@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Online Tools — Merge PDF, Split PDF, Compress Image | Oru Design</title>
+  <meta name="description" content="Free online PDF and image tools: merge PDF, split PDF, rotate PDF, images to PDF, compress, convert and resize images. Private — runs in your browser.">
+  <link rel="canonical" href="https://orudesign.in/tools.html">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free Online Tools — Merge PDF, Split PDF, Compress Image | Oru Design">
+  <meta property="og:description" content="Free online PDF and image tools: merge PDF, split PDF, rotate PDF, images to PDF, compress, convert and resize images. Private — runs in your browser.">
+  <meta property="og:url" content="https://orudesign.in/tools.html">
+  <meta property="og:image" content="https://orudesign.in/images/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#04050c">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Oru Design","url":"https://orudesign.in","logo":"https://orudesign.in/images/logo.png","email":"orudesignindia@gmail.com","telephone":"+918157811334","founder":{"@type":"Person","name":"Anandu Mohan"},"address":{"@type":"PostalAddress","addressLocality":"Kochi","addressRegion":"Kerala","addressCountry":"IN"},"sameAs":["https://instagram.com/oru.design.in","https://behance.net/anandumohanmr"]}</script>
+</head>
+<body data-world="tools">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="hdr"></div>
+  <div id="wipe"><span>Entering Precision Forge</span></div>
+
+  <main>
+    <section class="hero" style="min-height:58vh">
+      <div class="hero-portal" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span class="eye">World 04 • Precision Forge • 100% Free</span>
+      <h1>Every PDF &amp; Media Tool <span class="g">You Need.</span></h1>
+      <p>36+ completely free, working document, Office, OCR, security, AI and image utilities — inspired by the complete PDF toolkit, running privately right inside your browser.</p>
+      <div class="row">
+        <a class="btn" href="#toolkit">Launch Tools</a>
+        <a class="btn o" href="ai-tools.html">Open AI Lab</a>
+      </div>
+    </section>
+
+    <section id="toolkit">
+      <span class="kicker">Complete Free Suite</span>
+      <h2 class="rv">Working <span class="g">Browser Utilities</span></h2>
+      <p class="sub rv">Select a category or search any tool. Click any card to upload files and process instantly on your device.</p>
+
+      <div class="bar">
+        <input id="tool-search" type="search" placeholder="Search tools (e.g. Merge, Word, OCR, Sign, Protect)…" aria-label="Search tools">
+        <div id="tool-cats" class="bar" style="margin:0"></div>
+      </div>
+
+      <div class="tool-catalog" id="tg" data-set="merge,split,organizePdf,compressPdf,pdf2word,pdf2ppt,pdf2excel,word2pdf,ppt2pdf,excel2pdf,editPdf,pdf2jpg,img2pdf,signPdf,watermark,rotate,html2pdf,unlockPdf,protectPdf,pdfa,repairPdf,pages,scan2pdf,ocrPdf,comparePdf,redactPdf,cropPdf,pdfForms,aiSummarizer,translatePdf,pdf2md,workflow,compress,convert,resize,upscale"></div>
+    </section>
+
+    <section>
+      <span class="kicker">Why Oru Tools</span>
+      <h2 class="rv">Zero paywalls. <span class="g">Zero server uploads.</span></h2>
+      <div class="grid steps" style="margin-top:2rem">
+        <div class="step rv"><h3>100% Client-Side</h3><p>Files are processed in memory with WebAssembly &amp; HTML5 Canvas — your documents never leave your device.</p></div>
+        <div class="step rv"><h3>Office &amp; OCR Ready</h3><p>Convert between PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx), Markdown, HTML and JPG effortlessly.</p></div>
+        <div class="step rv"><h3>Interactive Editors</h3><p>Sign with mouse/touch, redact permanently, organize page thumbnails, edit forms and capture webcam scans.</p></div>
+        <div class="step rv"><h3>Custom Workflows</h3><p>Chain Merge, Rotate, Page Numbers and Watermark into a single automated pipeline.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="feature-band rv">
+        <span class="kicker">Need custom automation?</span>
+        <h2>Want these utilities inside your <span class="g">company software</span>?</h2>
+        <p class="sub">Oru Design engineers custom document pipelines, desktop PDF suites and AI tools for teams across Windows, macOS and Web.</p>
+        <div class="row" style="margin-top:1.2rem">
+          <a class="btn" href="contact.html">Contact Studio</a>
+          <a class="btn o" href="services.html">All Services</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shared Tool Modal -->
+    <div id="pn" role="dialog" aria-modal="true" aria-labelledby="pt">
+      <div class="p">
+        <div class="p-head">
+          <div>
+            <h2 id="pt" style="margin:0">Tool</h2>
+            <p class="sub" id="pd" style="margin-top:.35rem;font-size:.92rem"></p>
+          </div>
+          <button class="btn sm o" id="x" type="button">✕ Close</button>
+        </div>
+        <input id="ov" aria-label="Tool option">
+        <div class="dz" id="dz">
+          <p id="fl">Drop file here or click to choose</p>
+          <input id="fi" type="file" hidden>
+        </div>
+        <div id="ws" class="tool-workspace"></div>
+        <div class="row">
+          <button class="btn" id="go" type="button">Run Tool</button>
+        </div>
+        <p id="st" class="sub" style="font-size:.9rem;color:var(--b)"></p>
+        <div id="res"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="ftr"></div>
+  <noscript><p style="padding:1rem"><a href="index.html">Home</a> | <a href="tools.html">Tools</a> | <a href="contact.html">Contact</a></p></noscript>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.12.3/mammoth.browser.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/tools.js" defer></script>
+</body>
+</html>
