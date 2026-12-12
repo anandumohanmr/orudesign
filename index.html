@@ -1,176 +1,71 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Oru Design — Graphic Design, Software &amp; Design Studio | Kochi, Kerala</title>
-  <meta name="description" content="Oru Design builds futuristic apps, games, AI tools and software for Windows, macOS, iOS and Android, plus branding, motion and UI/UX design. Free online tools included.">
-  <link rel="canonical" href="https://orudesign.in/">
-  <meta name="robots" content="index,follow">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Oru Design — Apps, Games, Software &amp; Design Studio | Kochi, Kerala">
-  <meta property="og:description" content="Oru Design builds futuristic apps, games, AI tools and software for Windows, macOS, iOS and Android, plus branding, motion and UI/UX design. Free online tools included.">
-  <meta property="og:url" content="https://orudesign.in/">
-  <meta property="og:image" content="https://orudesign.in/images/logo.png">
-  <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#04050c">
-  <link rel="icon" href="images/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Oru Design | Graphic Design, Branding & Digital Creative Studio</title>
+  <meta name="description" content="Oru Design is an independent creative studio in Kochi, Kerala offering graphic design, brand identity, social media creatives, video editing and downloadable digital design templates.">
+  <link rel="canonical" href="https://orudesign.in/"><meta name="robots" content="index,follow">
+  <meta property="og:type" content="website"><meta property="og:title" content="Oru Design | Creative Design Studio">
+  <meta property="og:description" content="Graphic design, branding, video editing and digital design resources from Kochi, Kerala.">
+  <meta property="og:url" content="https://orudesign.in/"><meta property="og:image" content="https://orudesign.in/images/logo.png">
+  <meta name="theme-color" content="#04050c"><link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Oru Design","url":"https://orudesign.in","logo":"https://orudesign.in/images/logo.png","email":"orudesignindia@gmail.com","telephone":"+918157811334","founder":{"@type":"Person","name":"Anandu Mohan"},"address":{"@type":"PostalAddress","addressLocality":"Kochi","addressRegion":"Kerala","addressCountry":"IN"},"sameAs":["https://instagram.com/oru.design.in","https://behance.net/anandumohanmr"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Oru Design","url":"https://orudesign.in","image":"https://orudesign.in/images/logo.png","email":"orudesignindia@gmail.com","telephone":"+918157811334","founder":{"@type":"Person","name":"Anandu Mohan"},"address":{"@type":"PostalAddress","addressLocality":"Kochi","addressRegion":"Kerala","addressCountry":"IN"},"areaServed":"Worldwide","sameAs":["https://instagram.com/oru.design.in","https://behance.net/anandumohanmr"],"serviceType":["Graphic Design","Brand Identity Design","Social Media Design","Video Editing","Digital Design Templates"]}</script>
+  <style>
+    .home-hero{min-height:calc(88vh - var(--hd-h));padding-top:5rem;padding-bottom:5rem}
+    .home-hero h1{max-width:900px;font-size:clamp(2.7rem,7vw,6.2rem);line-height:1.04;letter-spacing:-.045em}
+    .home-hero .lead{max-width:680px;font-size:clamp(1.05rem,2vw,1.25rem);line-height:1.75;color:var(--mu)}
+    .eyebrow{color:var(--b);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.78rem}
+    .home-hero .row{margin-top:.8rem;flex-wrap:wrap}
+    .service-card{min-height:210px}.service-card .ic{font-size:1.8rem}
+    .product-band{display:grid;grid-template-columns:1.2fr .8fr;gap:2rem;align-items:center;padding:clamp(1.5rem,4vw,3.5rem);border:1px solid var(--bd);border-radius:var(--rad);background:linear-gradient(130deg,rgba(110,80,255,.16),rgba(255,255,255,.025))}
+    .product-band h2{margin:.5rem 0 1rem}.product-band p{color:var(--mu);line-height:1.7}
+    .product-art{min-height:220px;border-radius:18px;border:1px solid var(--bd2);display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(110,80,255,.28),transparent 65%),rgba(0,0,0,.2);font:800 clamp(2rem,5vw,4rem) Orbitron,sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 0 35px rgba(130,110,255,.5)}
+    .trust-line{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;color:var(--mu);font-size:.9rem;margin-top:2rem}
+    .trust-line span:before{content:'✓';color:var(--b);margin-right:.5rem}
+    @media(max-width:760px){.product-band{grid-template-columns:1fr}.product-art{min-height:150px}.home-hero{min-height:75vh}}
+  </style>
 </head>
 <body data-world="home">
-  <canvas id="bg" aria-hidden="true"></canvas>
-  <div id="hdr"></div>
-  <div id="wipe"><span>Entering Aether Nexus</span></div>
-
+  <canvas id="bg" aria-hidden="true"></canvas><div id="hdr"></div><div id="wipe"><span>Welcome to Oru Design</span></div>
   <main>
-    <section class="hero">
+    <section class="hero home-hero">
       <div class="hero-portal" aria-hidden="true"><span></span><span></span><span></span></div>
-      <span class="eye">Welcome to Oru Design • 2027 Edition</span>
-      <h1>We design &amp; engineer the <span class="g">future</span> of digital worlds.</h1>
-      <p>Oru Design is a creative technology and software studio from Kochi, Kerala — crafting next-generation apps, interactive games, AI workflows, free PDF utilities, and custom software for Windows, macOS, iOS, Android, and Web.</p>
-      <div class="row">
-        <a class="btn" href="apps.html">Explore 50+ Apps</a>
-        <a class="btn o" href="games.html">Enter Games Arena</a>
-        <a class="btn o" href="tools.html">Free PDF Tools</a>
-        <a class="btn o" href="contact.html">Start a Project</a>
-      </div>
-      <div class="scroll-cue"><i></i><span>Scroll to warp through worlds</span></div>
+      <span class="eyebrow">Independent Creative Studio · Kochi, Kerala</span>
+      <h1>Ideas made <span class="g">visual.</span><br>Design made to <span class="g">connect.</span></h1>
+      <p class="lead">Oru Design is a creative design studio helping businesses and creators communicate with clarity through thoughtful graphic design, brand identity, social media creatives and video editing.</p>
+      <div class="row"><a class="btn" href="services.html">Explore Design Services</a><a class="btn o" href="https://store.orudesign.in">Visit Digital Store</a><a class="btn o" href="contact.html">Start a Project</a></div>
+      <div class="trust-line"><span>Made for brands and creators</span><span>Digital design resources</span><span>Based in Kerala, India</span></div>
     </section>
-
-    <div class="mq-wrap">
-      <div class="mq"><div>BRANDING ✦ UI/UX SYSTEMS ✦ 3D MOTION ✦ APPS ✦ GAMES ✦ AI LAB ✦ FREE PDF TOOLS ✦ WINDOWS ✦ MACOS ✦ IOS ✦ ANDROID ✦ WEBGL ✦ BRANDING ✦ UI/UX SYSTEMS ✦ 3D MOTION ✦ APPS ✦ GAMES ✦ AI LAB ✦ FREE PDF TOOLS ✦ WINDOWS ✦ MACOS ✦ IOS ✦ ANDROID ✦ WEBGL ✦ </div></div>
-      <div class="mq rev"><div>ORU DESIGN KOCHI ✦ ONECUT VIDEO EDITOR ✦ ONEART STUDIO ✦ 32+ BROWSER DOCUMENT UTILITIES ✦ SPATIAL SOUND &amp; 3D WORLDS ✦ ORU DESIGN KOCHI ✦ ONECUT VIDEO EDITOR ✦ ONEART STUDIO ✦ 32+ BROWSER DOCUMENT UTILITIES ✦ SPATIAL SOUND &amp; 3D WORLDS ✦ </div></div>
-    </div>
-
     <section>
-      <span class="kicker">01 / Multi-World Ecosystem</span>
-      <h2 class="rv">Choose your <span class="g">world</span></h2>
-      <p class="sub rv">Every page in Oru Design shifts into its own 3D WebGL atmosphere, color spectrum, and synthesized soundscape.</p>
+      <span class="kicker">01 / What We Do</span><h2 class="rv">Creative work with <span class="g">purpose</span></h2>
+      <p class="sub rv">From a single campaign creative to a complete visual identity, we focus on clear communication and consistent design.</p>
       <div class="bento">
-        <a class="card rv b-6" href="apps.html">
-          <div class="ic">AP</div>
-          <h3>Apps Universe (50+ Showcase Slots)</h3>
-          <p>Discover OneCut, OneArt, ORU Studio, OruChat and our expandable 50+ slot software directory built for desktop, mobile and cloud.</p>
-          <div class="tag-row"><span class="tag live">54 Slots Ready</span><span class="tag">Windows</span><span class="tag">macOS</span><span class="tag">iOS</span><span class="tag">Android</span></div>
-        </a>
-        <a class="card rv b-6" href="games.html">
-          <div class="ic">GM</div>
-          <h3>Games Arena (50+ Showcase Slots)</h3>
-          <p>Step into stylized cyber-racing, orbital arcade, puzzle dimensions and action worlds built for WebGL, PC and mobile devices.</p>
-          <div class="tag-row"><span class="tag live">54 Slots Ready</span><span class="tag">WebGL</span><span class="tag">Windows</span><span class="tag">Mobile</span></div>
-        </a>
-        <a class="card rv b-4" href="tools.html">
-          <div class="ic">PDF</div>
-          <h3>Free iLovePDF-Style Tools</h3>
-          <p>32+ completely free browser utilities: Merge, Split, Compress, Word/PPT/Excel conversions, Sign, OCR, Redact, Forms, Workflows &amp; more.</p>
-          <div class="tag-row"><span class="tag live">100% Free</span><span class="tag">Private</span></div>
-        </a>
-        <a class="card rv b-4" href="ai-tools.html">
-          <div class="ic">AI</div>
-          <h3>ORU AI Lab</h3>
-          <p>4x AI Image Upscaler, Smart Document Summarizer, PDF Translator, OCR Scanner and the interactive ORU AI Assistant.</p>
-          <div class="tag-row"><span class="tag live">Working Live</span><span class="tag">Neural Tools</span></div>
-        </a>
-        <a class="card rv b-4" href="software.html">
-          <div class="ic">OS</div>
-          <h3>Cross-Platform Software</h3>
-          <p>Custom engineering for Windows 11, macOS, iOS, Android &amp; modern Web apps — engineered for speed and spatial polish.</p>
-          <div class="tag-row"><span class="tag s">Custom Builds</span></div>
-        </a>
+        <a class="card rv b-6 service-card" href="services.html"><div class="ic">✦</div><h3>Graphic Design</h3><p>Posters, flyers, brochures, banners, invitations and promotional materials for digital and print.</p></a>
+        <a class="card rv b-6 service-card" href="services.html"><div class="ic">◈</div><h3>Brand Identity</h3><p>Logo design, typography, colour systems and brand collateral that help your business look consistent.</p></a>
+        <a class="card rv b-6 service-card" href="services.html"><div class="ic">▣</div><h3>Social Media Creatives</h3><p>Campaign posts, carousel designs, stories and content visuals tailored to your brand.</p></a>
+        <a class="card rv b-6 service-card" href="services.html"><div class="ic">▶</div><h3>Video Editing</h3><p>Promotional videos, reels, invitation videos, motion graphics and polished edits for online platforms.</p></a>
       </div>
     </section>
-
-    <section class="rv">
-      <span class="kicker">02 / Studio Telemetry</span>
-      <h2>Built with <span class="g">precision &amp; scale</span></h2>
-      <div class="stats" style="margin-top:2rem">
-        <div class="stat-box rv"><b class="g" data-count="8" data-suffix="+">8+</b><span>Years Crafting Digital</span></div>
-        <div class="stat-box rv"><b class="g" data-count="300" data-suffix="+">300+</b><span>Design &amp; Dev Projects</span></div>
-        <div class="stat-box rv"><b class="g" data-count="120" data-suffix="+">120+</b><span>Global Clients</span></div>
-        <div class="stat-box rv"><b class="g" data-count="100" data-suffix="+">100+</b><span>App &amp; Game Slots</span></div>
-        <div class="stat-box rv"><b class="g" data-count="36" data-suffix="+">36+</b><span>Free Working Tools</span></div>
-      </div>
-    </section>
-
     <section>
-      <span class="kicker">03 / Software Development</span>
-      <h2 class="rv">Software engineered for <span class="g">every screen</span></h2>
-      <p class="sub rv">From native desktop workstations to pocket-sized mobile experiences, we architect reliable software across all four major OS ecosystems plus Web.</p>
-      <div class="pl">
-        <a class="card rv" href="software.html"><div class="ic">⊞</div><h3>Windows</h3><p>High-performance Win32/WinUI utilities, creative editors, and custom enterprise tools for Windows 10 &amp; 11.</p><div class="tag-row"><span class="tag s">Desktop</span></div></a>
-        <a class="card rv" href="software.html"><div class="ic">⌘</div><h3>macOS</h3><p>Apple Silicon–ready native-feel Mac apps with fluid gesture ergonomics and crisp typography.</p><div class="tag-row"><span class="tag s">Apple Silicon</span></div></a>
-        <a class="card rv" href="software.html"><div class="ic">iOS</div><h3>iOS &amp; iPadOS</h3><p>Fluid iPhone and iPad apps featuring Swift/cross-platform smoothness and App Store polish.</p><div class="tag-row"><span class="tag s">Mobile</span></div></a>
-        <a class="card rv" href="software.html"><div class="ic">◈</div><h3>Android</h3><p>Responsive, battery-conscious Android applications crafted for phones, tablets and Play Store scale.</p><div class="tag-row"><span class="tag s">Mobile</span></div></a>
-        <a class="card rv" href="software.html"><div class="ic">◎</div><h3>Web &amp; 3D</h3><p>WebGL interactive worlds, SaaS dashboards, progressive web apps and browser-first toolkits.</p><div class="tag-row"><span class="tag s">Cloud</span></div></a>
-      </div>
+      <div class="product-band rv"><div><span class="kicker">02 / Oru Design Store</span><h2>Ready-to-use <span class="g">creative resources.</span></h2><p>Explore downloadable design templates and creative assets. Browse product details, check included files and purchase securely through our digital store.</p><a class="btn" href="https://store.orudesign.in">Shop Digital Products</a></div><div class="product-art" aria-label="Oru Design digital store graphic">ORU<br>DESIGN</div></div>
     </section>
-
     <section>
-      <span class="kicker">04 / Creative Direction</span>
-      <h2 class="rv">Design that commands <span class="g">attention</span></h2>
-      <div class="grid">
-        <a class="card rv" href="services.html"><div class="ic">✦</div><h3>Brand Identity</h3><p>Memorable logos, typography systems, color DNA and complete launch kits built for longevity.</p></a>
-        <a class="card rv" href="services.html"><div class="ic">◉</div><h3>Futuristic UI/UX</h3><p>Spatial interfaces, kinetic micro-interactions, wireframes and scalable design systems.</p></a>
-        <a class="card rv" href="services.html"><div class="ic">✧</div><h3>Motion &amp; 3D</h3><p>Title sequences, product reveal films, WebGL scenes and dynamic brand motion.</p></a>
-        <a class="card rv" href="services.html"><div class="ic">▶</div><h3>Video &amp; Sound</h3><p>Commercial edits, color grading, reels and synthesized interactive sound design.</p></a>
-      </div>
-    </section>
-
-    <section>
-      <span class="kicker">05 / Execution Protocol</span>
-      <h2 class="rv">From spark to <span class="g">launch</span></h2>
+      <span class="kicker">03 / Our Approach</span><h2 class="rv">A clear process. <span class="g">Thoughtful results.</span></h2>
       <div class="grid steps" style="margin-top:2rem">
-        <div class="step rv"><h3>Listen &amp; Map</h3><p>We unpack your audience, technical goals, target OS platforms and visual ambition.</p></div>
-        <div class="step rv"><h3>Spatial Prototype</h3><p>Interactive wireframes, motion choreography and system architecture take shape fast.</p></div>
-        <div class="step rv"><h3>Build &amp; Animate</h3><p>Clean modular code, 3D shaders, sound feedback and rigorous mobile + desktop QA.</p></div>
-        <div class="step rv"><h3>Deploy &amp; Scale</h3><p>SEO-ready launch, store preparation, documentation and ongoing product evolution.</p></div>
+        <div class="step rv"><h3>01 · Understand</h3><p>We learn about your business, audience, goals and design requirements.</p></div>
+        <div class="step rv"><h3>02 · Create</h3><p>We develop a visual direction and create the agreed design deliverables.</p></div>
+        <div class="step rv"><h3>03 · Refine</h3><p>We review feedback and make the agreed refinements to the work.</p></div>
+        <div class="step rv"><h3>04 · Deliver</h3><p>Final files are delivered in the agreed formats for digital or print use.</p></div>
       </div>
     </section>
-
     <section>
-      <span class="kicker">06 / Quick Answers</span>
-      <h2 class="rv">Frequently asked <span class="g">questions</span></h2>
-      <div class="faq rv">
-        <details>
-          <summary>Are all the PDF and image tools really free and private?</summary>
-          <p>Yes! Every tool in the Tools and AI Lab sections runs directly inside your browser using client-side WebAssembly and JavaScript engines — your PDFs and images stay on your device.</p>
-        </details>
-        <details>
-          <summary>How can new apps and games be connected to the 50+ showcase slots?</summary>
-          <p>Open <code>js/data.js</code> and update any slot's name, category, platforms, description, and live link URL (<code>u: "..."</code>). The catalog automatically renders cards, search, and platform filters.</p>
-        </details>
-        <details>
-          <summary>Which platforms does Oru Design develop custom software for?</summary>
-          <p>We design and engineer applications for Windows, macOS, iOS, Android, and modern Web / WebGL platforms.</p>
-        </details>
-        <details>
-          <summary>Can I mute or control the futuristic sound effects?</summary>
-          <p>Yes — click the SFX equalizer button in the top-right header anytime to toggle ambient world audio, scroll harmonics, hover ticks, and transition sounds.</p>
-        </details>
-      </div>
-    </section>
-
-    <section>
-      <div class="feature-band rv">
-        <span class="kicker">Ready for 2027</span>
-        <h2>Let's build something <span class="g">extraordinary</span>.</h2>
-        <p class="sub">Have an app, game, brand identity or custom software platform in mind? Connect with Anandu Mohan and Oru Design today.</p>
-        <div class="row" style="margin-top:1.4rem">
-          <a class="btn" href="contact.html">Start a Project</a>
-          <a class="btn o" href="about.html">Meet Anandu Mohan</a>
-        </div>
-      </div>
+      <div class="feature-band rv"><span class="kicker">Kochi, Kerala · Working Worldwide</span><h2>Have a project in <span class="g">mind?</span></h2><p class="sub">Tell us what you are looking to create. We’ll discuss the scope, timeline and pricing before work begins.</p><div class="row" style="margin-top:1.2rem"><a class="btn" href="contact.html">Contact Oru Design</a><a class="btn o" href="https://wa.me/918157811334" target="_blank" rel="noopener">WhatsApp</a></div></div>
     </section>
   </main>
-
   <div id="ftr"></div>
-  <noscript><p style="padding:1rem"><a href="index.html">Home</a> | <a href="apps.html">Apps</a> | <a href="games.html">Games</a> | <a href="tools.html">Tools</a> | <a href="ai-tools.html">AI Tools</a> | <a href="services.html">Services</a> | <a href="software.html">Software</a> | <a href="about.html">About</a> | <a href="contact.html">Contact</a></p></noscript>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="js/data.js" defer></script>
-  <script src="js/main.js" defer></script>
-</body>
-</html>
+  <noscript><p style="padding:1rem"><a href="index.html">Home</a> | <a href="services.html">Services</a> | <a href="https://store.orudesign.in">Store</a> | <a href="contact.html">Contact</a></p></noscript>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script><script src="js/data.js" defer></script><script src="js/main.js" defer></script>
+</body></html>

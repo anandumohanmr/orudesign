@@ -5,7 +5,7 @@
   const NAV = [
     ['Home', 'index.html'],
     ['Apps', 'apps.html'],
-    ['Games', 'games.html'],
+    ['Store', 'https://store.orudesign.in'],
     ['Tools', 'tools.html'],
     ['AI Lab', 'ai-tools.html'],
     ['Services', 'services.html'],
@@ -62,7 +62,7 @@
         </a>
         <p class="orb" style="color:var(--tx);font-size:.95rem;letter-spacing:.12em">ORU DESIGN • CREATIVE TECHNOLOGY STUDIO</p>
         <nav aria-label="Footer navigation">${links}</nav>
-        <p>Apps, Games, AI Lab, Free Document Utilities &amp; Cross-Platform Software Engineering (Windows, macOS, iOS, Android, Web) — Kochi, Kerala, India.</p>
+        <p>Graphic Design, Branding, Video Editing and Digital Design Products — Kochi, Kerala, India.</p>
         <p>
           <a href="mailto:orudesignindia@gmail.com">orudesignindia@gmail.com</a> ·
           <a href="tel:+918157811334">+91 81578 11334</a> ·
@@ -70,6 +70,7 @@
           <a href="https://instagram.com/oru.design.in" target="_blank" rel="noopener">Instagram</a> ·
           <a href="https://behance.net/anandumohanmr" target="_blank" rel="noopener">Behance</a>
         </p>
+        <p><a href="terms-and-conditions.html">Terms &amp; Conditions</a> · <a href="refund-policy.html">Refund &amp; Cancellation Policy</a></p>
         <p style="font-size:.82rem;opacity:.75">© 2026–2027 Oru Design (www.orudesign.in). All rights reserved.</p>
       </footer>`;
   }
